@@ -187,38 +187,9 @@ CoordTransXY <- ggproto("CoordTransXY", CoordTrans,
   render_bg = function(self, panel_params, theme) {
     # gridlines span the whole panel (meeting their axis ticks at its edges),
     # so draw them across the panel's data range and clip them to the panel
-    lim <- self$backtransform_range(panel_params)
-    grid_lines <- function(breaks, type) {
-      breaks <- breaks[!is.na(breaks)]
-      if (type %in% c("major.x", "minor.x")) {
-        x <- rep(breaks, each = 2)
-        y <- rep(lim$y, length(breaks))
-      } else {
-        x <- rep(lim$x, length(breaks))
-        y <- rep(breaks, each = 2)
-      }
-      if (length(breaks) == 0) return(NULL)
-      pts <- self$trans$transform(x, y)
-      segs <- clip_segments(
-        matrix(rescale(pts$x, 0:1, panel_params$x.range.coord), ncol = 2,
-               byrow = TRUE),
-        matrix(rescale(pts$y, 0:1, panel_params$y.range.coord), ncol = 2,
-               byrow = TRUE)
-      )
-      if (nrow(segs$x) == 0) return(NULL)
-      element_render(theme, paste0("panel.grid.", type),
-                     x = as.vector(t(segs$x)), y = as.vector(t(segs$y)),
-                     id.lengths = rep(2, nrow(segs$x)))
-    }
-    x_breaks <- panel_breaks(panel_params$x, lim$x)
-    y_breaks <- panel_breaks(panel_params$y, lim$y)
-    grobTree(
-      element_render(theme, "panel.background"),
-      grid_lines(y_breaks$minor, "minor.y"),
-      grid_lines(x_breaks$minor, "minor.x"),
-      grid_lines(y_breaks$major, "major.y"),
-      grid_lines(x_breaks$major, "major.x")
-    )
+    grid <- trans_xy_grid(self, panel_params, theme,
+                          self$backtransform_range(panel_params))
+    inject(grobTree(element_render(theme, "panel.background"), !!!grid))
   },
   transform = function(self, data, panel_params) {
     new_data <- data
@@ -280,6 +251,41 @@ CoordTransXY <- ggproto("CoordTransXY", CoordTrans,
 # gridline breaks across the panel's full data range: the axis's evenly spaced
 # breaks are extended to the parts of the panel that the axis doesn't cover,
 # while breaks set explicitly by the user are used as given
+# list of transformed gridline grobs spanning the data range `lim`, clipped to
+# the panel
+trans_xy_grid <- function(coord, panel_params, theme, lim) {
+  grid_lines <- function(breaks, type) {
+    breaks <- breaks[!is.na(breaks)]
+    if (type %in% c("major.x", "minor.x")) {
+      x <- rep(breaks, each = 2)
+      y <- rep(lim$y, length(breaks))
+    } else {
+      x <- rep(lim$x, length(breaks))
+      y <- rep(breaks, each = 2)
+    }
+    if (length(breaks) == 0) return(NULL)
+    pts <- coord$trans$transform(x, y)
+    segs <- clip_segments(
+      matrix(rescale(pts$x, 0:1, panel_params$x.range.coord), ncol = 2,
+             byrow = TRUE),
+      matrix(rescale(pts$y, 0:1, panel_params$y.range.coord), ncol = 2,
+             byrow = TRUE)
+    )
+    if (nrow(segs$x) == 0) return(NULL)
+    element_render(theme, paste0("panel.grid.", type),
+                   x = as.vector(t(segs$x)), y = as.vector(t(segs$y)),
+                   id.lengths = rep(2, nrow(segs$x)))
+  }
+  x_breaks <- panel_breaks(panel_params$x, lim$x)
+  y_breaks <- panel_breaks(panel_params$y, lim$y)
+  list(
+    grid_lines(y_breaks$minor, "minor.y"),
+    grid_lines(x_breaks$minor, "minor.x"),
+    grid_lines(y_breaks$major, "major.y"),
+    grid_lines(x_breaks$major, "major.x")
+  )
+}
+
 panel_breaks <- function(view_scale, limits) {
   scale <- view_scale$scale
   if (is.numeric(scale$breaks)) {

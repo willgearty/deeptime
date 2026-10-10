@@ -2,6 +2,10 @@
 
 __deeptime now requires ggplot2 version 3.5.2 or higher__, matching the requirement of its ggh4x dependency.
 
+New features:
+
+* Added `facet_stack()` for stacking `coord_trans_xy()` panels as layers of a pseudo-3D block (#54)
+
 Bug fixes:
 
 * Fixed `coord_trans_xy()` gridlines, which were not transformed with the rest of the plot (#114)
