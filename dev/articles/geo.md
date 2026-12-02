@@ -153,11 +153,11 @@ sapply(san_juan_units$lith, nrow)
 san_juan_units$lith[16]
 ## [[1]]
 ##   lith_id      name            type       class   prop       atts
-## 1       8     shale   siliciclastic sedimentary 0.0714           
-## 2      85 quartzite metasedimentary metamorphic 0.3571           
-## 3      10 sandstone   siliciclastic sedimentary 0.3571           
-## 4       6 claystone   siliciclastic sedimentary 0.0714        red
-## 5      93      clay   siliciclastic sedimentary 0.0714 calcareous
+## 1      85 quartzite metasedimentary metamorphic 0.3571           
+## 2      93      clay   siliciclastic sedimentary 0.0714 calcareous
+## 3       8     shale   siliciclastic sedimentary 0.0714           
+## 4      10 sandstone   siliciclastic sedimentary 0.3571           
+## 5       6 claystone   siliciclastic sedimentary 0.0714        red
 ## 6      93      clay   siliciclastic sedimentary 0.0714 calcareous
 ```
 
@@ -174,8 +174,8 @@ san_juan_units$lith_prim <- sapply(san_juan_units$lith, function(df) {
 })
 table(san_juan_units$lith_prim)
 ## 
-## conglomerate    graywacke  litharenite    quartzite    sandstone        shale 
-##            1            1            1            1            6            7
+##   graywacke litharenite   quartzite   sandstone       shale 
+##           1           1           1           6           8
 ```
 
 Now that we’ve assigned a primary lithology to each unit, we can assign
@@ -187,8 +187,8 @@ an FGDC pattern code to each unit:
 san_juan_units$pattern <- factor(liths$fill[match(san_juan_units$lith_prim, liths$name)])
 table(san_juan_units$pattern, exclude = NULL)
 ## 
-## 602 607 620 654 702 
-##   1   6   7   2   1
+## 607 620 654 702 
+##   6   8   2   1
 ```
 
 Excellent, we now have a pattern code for each unit! Now we can go ahead
