@@ -85,6 +85,7 @@ dist_euclidean <- function(...) {
 #' @importFrom ggplot2 transform_position element_render
 #' @importFrom grid grobTree
 #' @importFrom scales rescale squish_infinite
+#' @importFrom utils packageVersion
 #' @export
 CoordTransXY <- ggproto("CoordTransXY", CoordTrans,
   distance = function(self, x, y, panel_params) {
@@ -226,16 +227,18 @@ CoordTransXY <- ggproto("CoordTransXY", CoordTrans,
       # layer data always has a group column, unlike axis guide data
       is_guide <- !"group" %in% colnames(data)
       # hacks for axis tick labels
-      if (is_guide && isTRUE(all(data$x == Inf))) {
+      # ggplot2 < 4.0.0 flags primary axes with -Inf instead of Inf
+      prim <- if (packageVersion("ggplot2") > "3.5.2") Inf else -Inf
+      if (is_guide && isTRUE(all(data$x == prim))) {
         # left (primary y) axis
         new_data$y <- rescale(data$y, 0:1, panel_params$y$continuous_range)
-      } else if (is_guide && isTRUE(all(data$x == -Inf))) {
+      } else if (is_guide && isTRUE(all(data$x == -prim))) {
         # right (secondary y) axis
         new_data$y <- rescale(data$y, 0:1, panel_params$y.sec$continuous_range)
-      } else if (is_guide && isTRUE(all(data$y == Inf))) {
+      } else if (is_guide && isTRUE(all(data$y == prim))) {
         # bottom (primary x) axis
         new_data$x <- rescale(data$x, 0:1, panel_params$x$continuous_range)
-      } else if (is_guide && isTRUE(all(data$y == -Inf))) {
+      } else if (is_guide && isTRUE(all(data$y == -prim))) {
         # top (secondary x) axis
         new_data$x <- rescale(data$x, 0:1, panel_params$x.sec$continuous_range)
       }
