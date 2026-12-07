@@ -2,6 +2,13 @@
 
 ## deeptime (development version)
 
+Bug fixes:
+
+- Fixed
+  [`coord_trans_xy()`](https://williamgearty.com/deeptime/dev/reference/coord_trans_xy.md)
+  gridlines, which were not transformed with the rest of the plot
+  ([\#114](https://github.com/willgearty/deeptime/issues/114))
+
 ## deeptime 2.4.0
 
 CRAN release: 2026-07-10
