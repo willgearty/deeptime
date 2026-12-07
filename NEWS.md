@@ -5,6 +5,7 @@ __deeptime now requires ggplot2 version 3.5.2 or higher__, matching the requirem
 Bug fixes:
 
 * Fixed `coord_trans_xy()` gridlines, which were not transformed with the rest of the plot (#114)
+* Fixed misplaced `coord_trans_xy()` axis labels when using ggplot2 < 4.0.0 (#115)
 
 # deeptime 2.4.0
 
