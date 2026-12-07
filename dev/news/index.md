@@ -8,6 +8,10 @@ Bug fixes:
   [`coord_trans_xy()`](https://williamgearty.com/deeptime/dev/reference/coord_trans_xy.md)
   gridlines, which were not transformed with the rest of the plot
   ([\#114](https://github.com/willgearty/deeptime/issues/114))
+- Fixed misplaced
+  [`coord_trans_xy()`](https://williamgearty.com/deeptime/dev/reference/coord_trans_xy.md)
+  axis labels when using ggplot2 \< 4.0.0
+  ([\#115](https://github.com/willgearty/deeptime/issues/115))
 
 ## deeptime 2.4.0
 
