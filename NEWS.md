@@ -6,6 +6,7 @@ Bug fixes:
 
 * Fixed `coord_trans_xy()` gridlines, which were not transformed with the rest of the plot (#114)
 * Fixed misplaced `coord_trans_xy()` axis labels when using ggplot2 < 4.0.0 (#115)
+* Fixed `coord_trans_xy()` dropping or misplacing layers whose points all share the same x or y value, such as `geom_hline()`, `geom_vline()`, and single points or labels
 * Fixed `geom_text_clade(text_geom = "label")` erroring when using ggplot2 < 4.0.0 (#119)
 
 # deeptime 2.4.0
