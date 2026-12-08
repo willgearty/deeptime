@@ -12,6 +12,9 @@ Bug fixes:
   [`coord_trans_xy()`](https://williamgearty.com/deeptime/dev/reference/coord_trans_xy.md)
   axis labels when using ggplot2 \< 4.0.0
   ([\#115](https://github.com/willgearty/deeptime/issues/115))
+- Fixed `geom_text_clade(text_geom = "label")` erroring when using
+  ggplot2 \< 4.0.0
+  ([\#119](https://github.com/willgearty/deeptime/issues/119))
 
 ## deeptime 2.4.0
 
