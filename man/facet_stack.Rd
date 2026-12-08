@@ -9,8 +9,10 @@
 facet_stack(
   facets,
   colors = NULL,
+  shrink = TRUE,
   labeller = "label_value",
   lab_colors = "auto",
+  as.table = TRUE,
   strip.position = "right",
   drop = TRUE,
   edges = TRUE
@@ -19,8 +21,10 @@ facet_stack(
 facet_stack_geo(
   facets,
   colors = rbind(periods, stages),
+  shrink = TRUE,
   labeller = "label_value",
   lab_colors = "auto",
+  as.table = TRUE,
   strip.position = "right",
   drop = TRUE,
   edges = TRUE
@@ -38,6 +42,10 @@ or a character vector, \code{c("a", "b")}.}
 \item{colors}{Specifies which colors to use to replace the strip backgrounds.
 See \code{\link[=facet_wrap_color]{facet_wrap_color()}} for details. If \code{NULL} (the default), the strips
 are not recolored.}
+
+\item{shrink}{If \code{TRUE}, will shrink scales to fit output of
+statistics, not raw data. If \code{FALSE}, will be range of raw data
+before statistical summary.}
 
 \item{labeller}{A function that takes one data frame of labels and
 returns a list or data frame of character vectors. Each input
@@ -60,6 +68,9 @@ or E) "auto" (the default), which set the labels to black or white,
 whichever has better contrast with the background color, based on
 \href{https://www.itu.int/rec/R-REC-BT.601-7-201103-I/en}{recommendations by the International Telecommunication Union}.
 If the function returns \code{NA}, the default label color will be used.}
+
+\item{as.table}{If \code{TRUE} (the default), the planes are stacked so that the
+first level is on top. If \code{FALSE}, the first level is on the bottom.}
 
 \item{strip.position}{Either "right" (the default) or "left". As in
 \code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}}, left strips are placed between the planes and the
@@ -97,6 +108,9 @@ The vertical distance between planes is controlled by the
 \code{panel.spacing.y} theme element. Negative values will cause the planes to
 overlap. Planes are drawn from the bottom up, so an opaque
 \code{panel.background} fill will hide whatever is behind (i.e., below) it.
+
+Scales are always fixed across planes. \code{\link[=coord_trans_xy]{coord_trans_xy()}} transforms data
+units, so planes with different ranges would have different shapes.
 
 Gridlines are drawn only within each plane. When \code{clip = "on"} in
 \code{\link[=coord_trans_xy]{coord_trans_xy()}} (the default), layers are also clipped to their plane

@@ -23,6 +23,9 @@
 #'   overlap. Planes are drawn from the bottom up, so an opaque
 #'   `panel.background` fill will hide whatever is behind (i.e., below) it.
 #'
+#'   Scales are always fixed across planes. [coord_trans_xy()] transforms data
+#'   units, so planes with different ranges would have different shapes.
+#'
 #'   Gridlines are drawn only within each plane. When `clip = "on"` in
 #'   [coord_trans_xy()] (the default), layers are also clipped to their plane
 #'   on graphics devices that support clipping paths (e.g., [grDevices::pdf()],
@@ -31,6 +34,8 @@
 #' @param colors Specifies which colors to use to replace the strip backgrounds.
 #'   See [facet_wrap_color()] for details. If `NULL` (the default), the strips
 #'   are not recolored.
+#' @param as.table If `TRUE` (the default), the planes are stacked so that the
+#'   first level is on top. If `FALSE`, the first level is on the bottom.
 #' @param strip.position Either "right" (the default) or "left". As in
 #'   [ggplot2::facet_wrap()], left strips are placed between the planes and the
 #'   y axes unless the `strip.placement` theme element is "outside".
@@ -71,13 +76,15 @@
 #'   theme_classic() +
 #'   theme(panel.border = element_rect(fill = NA),
 #'         panel.spacing.y = unit(1, "cm"))
-facet_stack <- function(facets, colors = NULL, labeller = "label_value",
-                        lab_colors = "auto", strip.position = "right",
+facet_stack <- function(facets, colors = NULL, shrink = TRUE,
+                        labeller = "label_value", lab_colors = "auto",
+                        as.table = TRUE, strip.position = "right",
                         drop = TRUE, edges = TRUE) {
   check_bool(edges)
   strip.position <- arg_match0(strip.position, c("right", "left"))
   # reuse facet_wrap's layout and data mapping; only drawing is customized
-  fw <- facet_wrap(facets, ncol = 1, labeller = labeller, drop = drop,
+  fw <- facet_wrap(facets, ncol = 1, shrink = shrink,
+                   labeller = labeller, as.table = as.table, drop = drop,
                    strip.position = strip.position)
   params <- fw$params
   params$edges <- edges
@@ -89,11 +96,13 @@ facet_stack <- function(facets, colors = NULL, labeller = "label_value",
 #' @export
 #' @rdname facet_stack
 facet_stack_geo <- function(facets, colors = rbind(periods, stages),
-                            labeller = "label_value", lab_colors = "auto",
+                            shrink = TRUE, labeller = "label_value",
+                            lab_colors = "auto", as.table = TRUE,
                             strip.position = "right", drop = TRUE,
                             edges = TRUE) {
-  facet_stack(facets = facets, colors = colors, labeller = labeller,
-              lab_colors = lab_colors, strip.position = strip.position,
+  facet_stack(facets = facets, colors = colors, shrink = shrink,
+              labeller = labeller, lab_colors = lab_colors,
+              as.table = as.table, strip.position = strip.position,
               drop = drop, edges = edges)
 }
 

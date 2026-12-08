@@ -11,6 +11,14 @@ test_that("facet_stack() works", {
     theme(panel.border = element_rect(fill = NA),
           panel.spacing.y = unit(1, "cm"))
   expect_true(is(ggplot_build(gg)$layout$facet, "FacetStack"))
+  # the first level is on top unless as.table = FALSE
+  top_level <- function(gg) {
+    lay <- ggplot_build(gg)$layout$layout
+    as.character(lay$time[lay$ROW == 1])
+  }
+  expect_equal(top_level(gg), "after")
+  expect_equal(top_level(gg + facet_stack(vars(time), as.table = FALSE)),
+               "before")
   gg_gtable <- ggplot_gtable(ggplot_build(gg))
   expect_true(all(c("panel-1-1", "strip-r-1", "axis-b-1-1") %in%
                     gg_gtable$layout$name))
