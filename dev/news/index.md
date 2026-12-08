@@ -2,6 +2,9 @@
 
 ## deeptime (development version)
 
+**deeptime now requires ggplot2 version 3.5.2 or higher**, matching the
+requirement of its ggh4x dependency.
+
 Bug fixes:
 
 - Fixed
