@@ -67,13 +67,17 @@ coord_trans_xy(
 
 ## Details
 
-This coordinate system only works with geoms where all points are
-defined with x and y coordinates (e.g.,
-[`ggplot2::geom_point()`](https://ggplot2.tidyverse.org/reference/geom_point.html),
-[`ggplot2::geom_polygon()`](https://ggplot2.tidyverse.org/reference/geom_polygon.html)).
-This does not currently work with geoms where point coordinates are
-extrapolated (e.g.,
-[`ggplot2::geom_rect()`](https://ggplot2.tidyverse.org/reference/geom_tile.html)).
+As with other non-linear coordinate systems, geoms whose points are
+calculated from other aesthetics (e.g.,
+[`ggplot2::geom_rect()`](https://ggplot2.tidyverse.org/reference/geom_tile.html),
+[`ggplot2::geom_tile()`](https://ggplot2.tidyverse.org/reference/geom_tile.html),
+[`ggplot2::geom_hline()`](https://ggplot2.tidyverse.org/reference/geom_abline.html))
+are converted to polygons or paths before they are transformed.
+[`ggplot2::geom_raster()`](https://ggplot2.tidyverse.org/reference/geom_tile.html)
+requires ggplot2 version 4.0.0 or higher (where it falls back to drawing
+rectangles); with older versions, use
+[`ggplot2::geom_tile()`](https://ggplot2.tidyverse.org/reference/geom_tile.html)
+instead.
 
 ## Examples
 

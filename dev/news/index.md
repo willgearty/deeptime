@@ -15,6 +15,13 @@ Bug fixes:
   [`coord_trans_xy()`](https://williamgearty.com/deeptime/dev/reference/coord_trans_xy.md)
   axis labels when using ggplot2 \< 4.0.0
   ([\#115](https://github.com/willgearty/deeptime/issues/115))
+- Fixed
+  [`coord_trans_xy()`](https://williamgearty.com/deeptime/dev/reference/coord_trans_xy.md)
+  dropping or misplacing layers whose points all share the same x or y
+  value, such as
+  [`geom_hline()`](https://ggplot2.tidyverse.org/reference/geom_abline.html),
+  [`geom_vline()`](https://ggplot2.tidyverse.org/reference/geom_abline.html),
+  and single points or labels
 - Fixed `geom_text_clade(text_geom = "label")` erroring when using
   ggplot2 \< 4.0.0
   ([\#119](https://github.com/willgearty/deeptime/issues/119))
