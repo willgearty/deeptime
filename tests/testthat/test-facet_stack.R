@@ -40,8 +40,30 @@ test_that("facet_stack() works", {
                                 clip = "off")
   expect_true(all(vapply(layer_clips(gg_off), is.null, logical(1))))
 
+  # nested, colored strips
+  df2 <- data.frame(x = runif(80, -0.4, 0.4), y = runif(80, -0.4, 0.4),
+                    period = rep(c("Triassic", "Permian"), each = 40),
+                    stage = rep(c("Olenekian", "Induan", "Changhsingian",
+                                  "Wuchiapingian"), each = 20))
+  df2$period <- factor(df2$period, levels = unique(df2$period))
+  df2$stage <- factor(df2$stage, levels = unique(df2$stage))
+  gg <- ggplot(df2, aes(x, y)) +
+    geom_point() +
+    coord_trans_xy(trans = ggforce::linear_trans(shear(2, 0))) +
+    facet_stack_geo(vars(period, stage)) +
+    theme_classic() +
+    theme(panel.border = element_rect(fill = NA))
+  gt <- ggplot_gtable(ggplot_build(gg))
+  n_strips <- function(name) {
+    length(gt$grobs[[which(gt$layout$name == name)]]$children)
+  }
+  expect_equal(n_strips("strip-r-1"), 4)
+  expect_equal(n_strips("strip-r-2"), 2)
+  expect_doppelganger_deeptime("facet_stack_geo nested", gg)
+
   expect_error(ggplot_gtable(ggplot_build(
     ggplot(df, aes(x, y)) + geom_point() + facet_stack(vars(time))
   )), "coord_trans_xy")
   expect_error(facet_stack(vars(time), edges = "yes"))
+  expect_error(facet_stack(vars(time), colors = 1))
 })

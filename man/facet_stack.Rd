@@ -2,10 +2,27 @@
 % Please edit documentation in R/facet_stack.R
 \name{facet_stack}
 \alias{facet_stack}
+\alias{facet_stack_geo}
 \alias{FacetStack}
 \title{Stack panels as layers in a pseudo-3D block}
 \usage{
-facet_stack(facets, labeller = "label_value", drop = TRUE, edges = TRUE)
+facet_stack(
+  facets,
+  colors = NULL,
+  labeller = "label_value",
+  lab_colors = "auto",
+  drop = TRUE,
+  edges = TRUE
+)
+
+facet_stack_geo(
+  facets,
+  colors = rbind(periods, stages),
+  labeller = "label_value",
+  lab_colors = "auto",
+  drop = TRUE,
+  edges = TRUE
+)
 }
 \arguments{
 \item{facets}{A set of variables or expressions quoted by \code{\link[ggplot2:vars]{vars()}}
@@ -15,6 +32,10 @@ The variables can be named (the names are passed to \code{labeller}).
 For compatibility with the classic interface, can also be a
 formula or character vector. Use either a one sided formula, \code{~a + b},
 or a character vector, \code{c("a", "b")}.}
+
+\item{colors}{Specifies which colors to use to replace the strip backgrounds.
+See \code{\link[=facet_wrap_color]{facet_wrap_color()}} for details. If \code{NULL} (the default), the strips
+are not recolored.}
 
 \item{labeller}{A function that takes one data frame of labels and
 returns a list or data frame of character vectors. Each input
@@ -26,6 +47,17 @@ for compatibility with \code{\link[ggplot2:labeller]{labeller()}}. You can use d
 functions for different kind of labels, for example use \code{\link[ggplot2:label_parsed]{label_parsed()}} for
 formatting facet labels. \code{\link[ggplot2:label_value]{label_value()}} is used by default,
 check it for more details and pointers to other options.}
+
+\item{lab_colors}{Specifies which colors to use for the strip labels. Either
+A) a function that returns a color for a given strip label, B) the
+character name of a function that does the same, C) a named character
+vector with names matching strip labels and values indicating the desired
+colors, D) a data.frame representing a lookup table with columns named
+"name" (matching strip labels) and "lab_color" (indicating desired colors),
+or E) "auto" (the default), which set the labels to black or white,
+whichever has better contrast with the background color, based on
+\href{https://www.itu.int/rec/R-REC-BT.601-7-201103-I/en}{recommendations by the International Telecommunication Union}.
+If the function returns \code{NA}, the default label color will be used.}
 
 \item{drop}{If \code{TRUE}, the default, all factor levels not used in the
 data will automatically be dropped. If \code{FALSE}, all factor levels
@@ -44,6 +76,17 @@ drawn between the corners of adjacent planes, and strips are drawn on the
 right side of each plane.
 }
 \details{
+Like \code{\link[=facet_wrap_color]{facet_wrap_color()}}, the background and label colors of the strips can
+be specified with the \code{colors} and \code{lab_colors} arguments.
+\code{facet_stack_geo(...)} is an alias of \code{facet_stack()} with the default of
+\code{colors} set to \code{rbind(periods, stages)}.
+
+If multiple faceting variables are supplied, the strips are nested like in
+\code{\link[=facet_nested_wrap_color]{facet_nested_wrap_color()}}: each variable gets its own column of strips
+(the first variable furthest from the planes), and a strip spans all
+adjacent planes that share its value and the values of the preceding
+variables.
+
 The vertical distance between planes is controlled by the
 \code{panel.spacing.y} theme element. Negative values will cause the planes to
 overlap. Planes are drawn from the bottom up, so an opaque
@@ -64,6 +107,21 @@ ggplot(df, aes(x, y)) +
   geom_point() +
   coord_trans_xy(trans = linear_trans(shear(1, 0))) +
   facet_stack(vars(time)) +
+  theme_classic() +
+  theme(panel.border = element_rect(fill = NA),
+        panel.spacing.y = unit(1, "cm"))
+
+# nested, colored strips
+df2 <- data.frame(x = runif(80), y = runif(80),
+                  period = rep(c("Triassic", "Permian"), each = 40),
+                  stage = rep(c("Olenekian", "Induan", "Changhsingian",
+                                "Wuchiapingian"), each = 20))
+df2$period <- factor(df2$period, levels = unique(df2$period))
+df2$stage <- factor(df2$stage, levels = unique(df2$stage))
+ggplot(df2, aes(x, y)) +
+  geom_point() +
+  coord_trans_xy(trans = linear_trans(shear(1, 0))) +
+  facet_stack_geo(vars(period, stage)) +
   theme_classic() +
   theme(panel.border = element_rect(fill = NA),
         panel.spacing.y = unit(1, "cm"))

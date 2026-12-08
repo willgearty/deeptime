@@ -7,6 +7,17 @@
 #' drawn between the corners of adjacent planes, and strips are drawn on the
 #' right side of each plane.
 #'
+#' Like [facet_wrap_color()], the background and label colors of the strips can
+#' be specified with the `colors` and `lab_colors` arguments.
+#' `facet_stack_geo(...)` is an alias of `facet_stack()` with the default of
+#' `colors` set to `rbind(periods, stages)`.
+#'
+#' If multiple faceting variables are supplied, the strips are nested like in
+#' [facet_nested_wrap_color()]: each variable gets its own column of strips
+#' (the first variable furthest from the planes), and a strip spans all
+#' adjacent planes that share its value and the values of the preceding
+#' variables.
+#'
 #' @details The vertical distance between planes is controlled by the
 #'   `panel.spacing.y` theme element. Negative values will cause the planes to
 #'   overlap. Planes are drawn from the bottom up, so an opaque
@@ -17,10 +28,14 @@
 #'   on graphics devices that support clipping paths (e.g., [grDevices::pdf()],
 #'   [grDevices::png()] with the cairo type, ragg, and svglite).
 #'
+#' @param colors Specifies which colors to use to replace the strip backgrounds.
+#'   See [facet_wrap_color()] for details. If `NULL` (the default), the strips
+#'   are not recolored.
 #' @param edges Logical. Should vertical edges be drawn between the corners of
 #'   adjacent planes? The edges use the `panel.border` theme element if it is
 #'   not blank, otherwise they use `axis.line`.
 #' @inheritParams ggplot2::facet_wrap
+#' @inheritParams facet_wrap_color
 #' @importFrom ggplot2 ggproto facet_wrap
 #' @family faceting functions
 #' @export
@@ -37,26 +52,52 @@
 #'   theme_classic() +
 #'   theme(panel.border = element_rect(fill = NA),
 #'         panel.spacing.y = unit(1, "cm"))
-facet_stack <- function(facets, labeller = "label_value", drop = TRUE,
-                        edges = TRUE) {
+#'
+#' # nested, colored strips
+#' df2 <- data.frame(x = runif(80), y = runif(80),
+#'                   period = rep(c("Triassic", "Permian"), each = 40),
+#'                   stage = rep(c("Olenekian", "Induan", "Changhsingian",
+#'                                 "Wuchiapingian"), each = 20))
+#' df2$period <- factor(df2$period, levels = unique(df2$period))
+#' df2$stage <- factor(df2$stage, levels = unique(df2$stage))
+#' ggplot(df2, aes(x, y)) +
+#'   geom_point() +
+#'   coord_trans_xy(trans = linear_trans(shear(1, 0))) +
+#'   facet_stack_geo(vars(period, stage)) +
+#'   theme_classic() +
+#'   theme(panel.border = element_rect(fill = NA),
+#'         panel.spacing.y = unit(1, "cm"))
+facet_stack <- function(facets, colors = NULL, labeller = "label_value",
+                        lab_colors = "auto", drop = TRUE, edges = TRUE) {
   check_bool(edges)
   # reuse facet_wrap's layout and data mapping; only drawing is customized
   fw <- facet_wrap(facets, ncol = 1, labeller = labeller, drop = drop,
                    strip.position = "right")
   params <- fw$params
   params$edges <- edges
+  params$colors <- if (!is.null(colors)) convert_colors(colors)
+  params$lab_colors <- convert_lab_colors(lab_colors)
   ggproto(NULL, FacetStack, shrink = fw$shrink, params = params)
+}
+
+#' @export
+#' @rdname facet_stack
+facet_stack_geo <- function(facets, colors = rbind(periods, stages),
+                            labeller = "label_value", lab_colors = "auto",
+                            drop = TRUE, edges = TRUE) {
+  facet_stack(facets = facets, colors = colors, labeller = labeller,
+              lab_colors = lab_colors, drop = drop, edges = edges)
 }
 
 #' @rdname facet_stack
 #' @format NULL
 #' @usage NULL
-#' @importFrom ggplot2 ggproto FacetWrap calc_element render_strips zeroGrob
+#' @importFrom ggplot2 ggproto calc_element render_strips zeroGrob
 #' @importFrom grid unit gTree gList viewport polygonGrob segmentsGrob gpar
 #' @importFrom grid grobWidth grobHeight unit.c
 #' @importFrom gtable gtable gtable_add_grob
 #' @export
-FacetStack <- ggproto("FacetStack", FacetWrap,
+FacetStack <- ggproto("FacetStack", FacetWrapColor,
   draw_panels = function(self, panels, layout, x_scales, y_scales, ranges,
                          coord, data, theme, params) {
     if (!inherits(coord, "CoordTransXY")) {
@@ -121,19 +162,31 @@ FacetStack <- ggproto("FacetStack", FacetWrap,
     }
     stack <- gTree(children = inject(gList(!!!grobs)))
 
-    # strips on the right, one per plane
-    labels <- layout[names(params$facets)]
-    attr(labels, "facet") <- "wrap"
-    strips <- render_strips(y = labels, labeller = params$labeller,
-                            theme = theme)$y$right
-    # one grob per plane, each placed at the height of its plane
-    plane_column <- function(grobs) {
-      gTree(children = inject(gList(!!!lapply(seq_len(n), function(i) {
-        gTree(children = gList(grobs[[i]]), vp = layer_vp(i))
+    # one grob per run of planes, each spanning the heights of its planes
+    plane_column <- function(grobs, lo = seq_len(n), hi = lo) {
+      gTree(children = inject(gList(!!!lapply(seq_along(grobs), function(i) {
+        vp <- viewport(y = ys[[lo[i]]], height = ys[[hi[i]]] + h - ys[[lo[i]]],
+                       just = "bottom")
+        gTree(children = gList(grobs[[i]]), vp = vp)
       }))))
     }
-    strip_col <- plane_column(strips)
-    strip_width <- stack_max_width(strips)
+    # nested strips on the right, innermost variable next to the planes; each
+    # strip spans adjacent planes that share its value (and outer values)
+    vars <- names(params$facets)
+    strip_cols <- lapply(rev(seq_along(vars)), function(j) {
+      key <- inject(paste(!!!unname(lapply(layout[vars[seq_len(j)]],
+                                           as.character)), sep = "\r"))
+      runs <- rle(key)$lengths
+      hi <- cumsum(runs)
+      lo <- hi - runs + 1
+      labels <- layout[lo, vars[j], drop = FALSE]
+      attr(labels, "facet") <- "wrap"
+      strips <- render_strips(y = labels, labeller = params$labeller,
+                              theme = theme)$y$right
+      # strips are built here rather than by FacetWrapColor, so color them here
+      strips <- lapply(strips, color_strip, params = params)
+      list(grob = plane_column(strips, lo, hi), width = stack_max_width(strips))
+    })
 
     # y axes for each plane, x axis for the bottom plane only
     axes_y <- lapply(ranges, function(r) coord$render_axis_v(r, theme)$left)
@@ -142,8 +195,8 @@ FacetStack <- ggproto("FacetStack", FacetWrap,
 
     strip_pad <- calc_element("strip.switch.pad.wrap", theme) %||% unit(0, "pt")
     table <- gtable(
-      widths = unit.c(stack_max_width(axes_y), unit(1, "null"), strip_pad,
-                      strip_width),
+      widths = inject(unit.c(stack_max_width(axes_y), unit(1, "null"),
+                             strip_pad, !!!lapply(strip_cols, `[[`, "width"))),
       heights = unit.c(unit(1, "null"), grobHeight(axis_x))
     )
     table <- gtable_add_grob(table, stack, t = 1, l = 2, clip = "off",
@@ -152,8 +205,10 @@ FacetStack <- ggproto("FacetStack", FacetWrap,
                              name = "axis-l-1-1")
     table <- gtable_add_grob(table, axis_x, t = 2, l = 2, clip = "off",
                              name = "axis-b-1-1")
-    table <- gtable_add_grob(table, strip_col, t = 1, l = 4, clip = "off",
-                             name = "strip-r-1")
+    for (j in seq_along(strip_cols)) {
+      table <- gtable_add_grob(table, strip_cols[[j]]$grob, t = 1, l = 3 + j,
+                               clip = "off", name = paste0("strip-r-", j))
+    }
     table
   }
 )
