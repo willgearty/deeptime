@@ -4,7 +4,7 @@ __deeptime now requires ggplot2 version 3.5.2 or higher__, matching the requirem
 
 New features:
 
-* Added `facet_stack()` and `facet_stack_geo()` for stacking `coord_trans_xy()` panels as layers of a pseudo-3D block, with optionally colored and nested strips (#54)
+* Added `facet_stack()` and `facet_stack_geo()` for stacking `coord_trans_xy()` panels as layers of a pseudo-3D block, with optionally colored and nested strips on either side (#54)
 
 Bug fixes:
 

@@ -61,9 +61,26 @@ test_that("facet_stack() works", {
   expect_equal(n_strips("strip-r-2"), 2)
   expect_doppelganger_deeptime("facet_stack_geo nested", gg)
 
+  # left strips sit between the planes and the y axes unless placed outside
+  col_order <- function(gg) {
+    gt <- ggplot_gtable(ggplot_build(gg))
+    lay <- gt$layout[grepl("^(strip|axis-l|panel)", gt$layout$name), ]
+    lay$name[order(lay$l)]
+  }
+  gg_left <- gg + facet_stack_geo(vars(period, stage), strip.position = "left")
+  expect_equal(col_order(gg_left),
+               c("axis-l-1-1", "strip-l-2", "strip-l-1", "panel-1-1"))
+  expect_equal(col_order(gg_left + theme(strip.placement = "outside")),
+               c("strip-l-2", "strip-l-1", "strip-pad", "axis-l-1-1",
+                 "panel-1-1"))
+  expect_equal(col_order(gg),
+               c("axis-l-1-1", "panel-1-1", "strip-r-1", "strip-r-2"))
+  expect_doppelganger_deeptime("facet_stack_geo left", gg_left)
+
   expect_error(ggplot_gtable(ggplot_build(
     ggplot(df, aes(x, y)) + geom_point() + facet_stack(vars(time))
   )), "coord_trans_xy")
   expect_error(facet_stack(vars(time), edges = "yes"))
   expect_error(facet_stack(vars(time), colors = 1))
+  expect_error(facet_stack(vars(time), strip.position = "top"))
 })

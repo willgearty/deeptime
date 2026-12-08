@@ -4,8 +4,8 @@
 #' with `ncol = 1`, but draws them as stacked layers of a pseudo-3D block. It is
 #' designed to be used with [coord_trans_xy()]: each panel is drawn as the
 #' transformed (e.g., sheared) plane of the plotting area, vertical edges are
-#' drawn between the corners of adjacent planes, and strips are drawn on the
-#' right side of each plane.
+#' drawn between the corners of adjacent planes, and strips are drawn beside
+#' each plane (on the right by default).
 #'
 #' Like [facet_wrap_color()], the background and label colors of the strips can
 #' be specified with the `colors` and `lab_colors` arguments.
@@ -31,12 +31,16 @@
 #' @param colors Specifies which colors to use to replace the strip backgrounds.
 #'   See [facet_wrap_color()] for details. If `NULL` (the default), the strips
 #'   are not recolored.
+#' @param strip.position Either "right" (the default) or "left". As in
+#'   [ggplot2::facet_wrap()], left strips are placed between the planes and the
+#'   y axes unless the `strip.placement` theme element is "outside".
 #' @param edges Logical. Should vertical edges be drawn between the corners of
 #'   adjacent planes? The edges use the `panel.border` theme element if it is
 #'   not blank, otherwise they use `axis.line`.
 #' @inheritParams ggplot2::facet_wrap
 #' @inheritParams facet_wrap_color
 #' @importFrom ggplot2 ggproto facet_wrap
+#' @importFrom rlang arg_match0
 #' @family faceting functions
 #' @export
 #' @examples
@@ -68,11 +72,13 @@
 #'   theme(panel.border = element_rect(fill = NA),
 #'         panel.spacing.y = unit(1, "cm"))
 facet_stack <- function(facets, colors = NULL, labeller = "label_value",
-                        lab_colors = "auto", drop = TRUE, edges = TRUE) {
+                        lab_colors = "auto", strip.position = "right",
+                        drop = TRUE, edges = TRUE) {
   check_bool(edges)
+  strip.position <- arg_match0(strip.position, c("right", "left"))
   # reuse facet_wrap's layout and data mapping; only drawing is customized
   fw <- facet_wrap(facets, ncol = 1, labeller = labeller, drop = drop,
-                   strip.position = "right")
+                   strip.position = strip.position)
   params <- fw$params
   params$edges <- edges
   params$colors <- if (!is.null(colors)) convert_colors(colors)
@@ -84,9 +90,11 @@ facet_stack <- function(facets, colors = NULL, labeller = "label_value",
 #' @rdname facet_stack
 facet_stack_geo <- function(facets, colors = rbind(periods, stages),
                             labeller = "label_value", lab_colors = "auto",
-                            drop = TRUE, edges = TRUE) {
+                            strip.position = "right", drop = TRUE,
+                            edges = TRUE) {
   facet_stack(facets = facets, colors = colors, labeller = labeller,
-              lab_colors = lab_colors, drop = drop, edges = edges)
+              lab_colors = lab_colors, strip.position = strip.position,
+              drop = drop, edges = edges)
 }
 
 #' @rdname facet_stack
@@ -170,8 +178,9 @@ FacetStack <- ggproto("FacetStack", FacetWrapColor,
         gTree(children = gList(grobs[[i]]), vp = vp)
       }))))
     }
-    # nested strips on the right, innermost variable next to the planes; each
-    # strip spans adjacent planes that share its value (and outer values)
+    # nested strips, innermost variable next to the planes; each strip spans
+    # adjacent planes that share its value (and outer values)
+    side <- params$strip.position
     vars <- names(params$facets)
     strip_cols <- lapply(rev(seq_along(vars)), function(j) {
       key <- inject(paste(!!!unname(lapply(layout[vars[seq_len(j)]],
@@ -182,7 +191,7 @@ FacetStack <- ggproto("FacetStack", FacetWrapColor,
       labels <- layout[lo, vars[j], drop = FALSE]
       attr(labels, "facet") <- "wrap"
       strips <- render_strips(y = labels, labeller = params$labeller,
-                              theme = theme)$y$right
+                              theme = theme)$y[[side]]
       # strips are built here rather than by FacetWrapColor, so color them here
       strips <- lapply(strips, color_strip, params = params)
       list(grob = plane_column(strips, lo, hi), width = stack_max_width(strips))
@@ -193,22 +202,38 @@ FacetStack <- ggproto("FacetStack", FacetWrapColor,
     axis_y_col <- plane_column(axes_y)
     axis_x <- coord$render_axis_h(ranges[[1]], theme)$bottom
 
-    strip_pad <- calc_element("strip.switch.pad.wrap", theme) %||% unit(0, "pt")
+    # columns from left to right, following facet_wrap()'s strip placement
+    col <- function(grob, width, name) {
+      list(grob = grob, width = width, name = name)
+    }
+    panel <- col(stack, unit(1, "null"), "panel-1-1")
+    axis <- col(axis_y_col, stack_max_width(axes_y), "axis-l-1-1")
+    strips <- lapply(seq_along(strip_cols), function(j) {
+      col(strip_cols[[j]]$grob, strip_cols[[j]]$width,
+          paste0("strip-", substr(side, 1, 1), "-", j))
+    })
+    cols <- if (side == "right") {
+      c(list(axis, panel), strips)
+    } else if ((calc_element("strip.placement.y", theme) %||% "inside") ==
+                 "inside") {
+      c(list(axis), rev(strips), list(panel))
+    } else {
+      # strips outside the y axes are padded away from them
+      pad <- col(zeroGrob(), calc_element("strip.switch.pad.wrap", theme) %||%
+                   unit(0, "pt"), "strip-pad")
+      c(rev(strips), list(pad, axis, panel))
+    }
     table <- gtable(
-      widths = inject(unit.c(stack_max_width(axes_y), unit(1, "null"),
-                             strip_pad, !!!lapply(strip_cols, `[[`, "width"))),
+      widths = inject(unit.c(!!!lapply(cols, `[[`, "width"))),
       heights = unit.c(unit(1, "null"), grobHeight(axis_x))
     )
-    table <- gtable_add_grob(table, stack, t = 1, l = 2, clip = "off",
-                             name = "panel-1-1")
-    table <- gtable_add_grob(table, axis_y_col, t = 1, l = 1, clip = "off",
-                             name = "axis-l-1-1")
-    table <- gtable_add_grob(table, axis_x, t = 2, l = 2, clip = "off",
-                             name = "axis-b-1-1")
-    for (j in seq_along(strip_cols)) {
-      table <- gtable_add_grob(table, strip_cols[[j]]$grob, t = 1, l = 3 + j,
-                               clip = "off", name = paste0("strip-r-", j))
+    for (j in seq_along(cols)) {
+      table <- gtable_add_grob(table, cols[[j]]$grob, t = 1, l = j,
+                               clip = "off", name = cols[[j]]$name)
     }
+    panel_col <- which(vapply(cols, `[[`, "", "name") == "panel-1-1")
+    table <- gtable_add_grob(table, axis_x, t = 2, l = panel_col,
+                             clip = "off", name = "axis-b-1-1")
     table
   }
 )

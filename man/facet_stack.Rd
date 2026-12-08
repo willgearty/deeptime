@@ -11,6 +11,7 @@ facet_stack(
   colors = NULL,
   labeller = "label_value",
   lab_colors = "auto",
+  strip.position = "right",
   drop = TRUE,
   edges = TRUE
 )
@@ -20,6 +21,7 @@ facet_stack_geo(
   colors = rbind(periods, stages),
   labeller = "label_value",
   lab_colors = "auto",
+  strip.position = "right",
   drop = TRUE,
   edges = TRUE
 )
@@ -59,6 +61,10 @@ whichever has better contrast with the background color, based on
 \href{https://www.itu.int/rec/R-REC-BT.601-7-201103-I/en}{recommendations by the International Telecommunication Union}.
 If the function returns \code{NA}, the default label color will be used.}
 
+\item{strip.position}{Either "right" (the default) or "left". As in
+\code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}}, left strips are placed between the planes and the
+y axes unless the \code{strip.placement} theme element is "outside".}
+
 \item{drop}{If \code{TRUE}, the default, all factor levels not used in the
 data will automatically be dropped. If \code{FALSE}, all factor levels
 will be shown, regardless of whether or not they appear in the data.}
@@ -72,8 +78,8 @@ not blank, otherwise they use \code{axis.line}.}
 with \code{ncol = 1}, but draws them as stacked layers of a pseudo-3D block. It is
 designed to be used with \code{\link[=coord_trans_xy]{coord_trans_xy()}}: each panel is drawn as the
 transformed (e.g., sheared) plane of the plotting area, vertical edges are
-drawn between the corners of adjacent planes, and strips are drawn on the
-right side of each plane.
+drawn between the corners of adjacent planes, and strips are drawn beside
+each plane (on the right by default).
 }
 \details{
 Like \code{\link[=facet_wrap_color]{facet_wrap_color()}}, the background and label colors of the strips can
