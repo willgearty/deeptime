@@ -118,8 +118,11 @@ FacetStack <- ggproto("FacetStack", FacetWrapColor,
   draw_panels = function(self, panels, layout, x_scales, y_scales, ranges,
                          coord, data, theme, params) {
     if (!inherits(coord, "CoordTransXY")) {
-      cli::cli_abort("{.fn facet_stack} only works with
-                     {.fn coord_trans_xy}.")
+      cli::cli_abort(c(
+        "{.fn facet_stack} only works with {.fn coord_trans_xy}.",
+        i = paste0("For example, add {.code coord_trans_xy(trans = ",
+                   "ggforce::linear_trans(shear(1, 0)))} to your plot.")
+      ))
     }
     n <- nrow(layout)
     # bottom panel first so that higher planes are drawn on top
