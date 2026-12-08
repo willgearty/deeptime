@@ -191,6 +191,26 @@ convert_lab_colors <- function(lab_colors) {
   return(lab_colors)
 }
 
+# recolor a strip's background and label based on its label
+color_strip <- function(strip, params) {
+  label <- strip$grobs[[1]]$children[[2]]$children[[1]]$label
+  fill <- tryCatch(params$colors(label), error = function(e) NA)
+  if (!is.na(fill)) {
+    strip$grobs[[1]]$children[[1]]$gp$fill <- fill
+    if (!is_function(params$lab_colors) && params$lab_colors == "auto") {
+      strip$grobs[[1]]$children[[2]]$children[[1]]$gp$col <-
+        white_or_black(fill)
+    }
+  }
+  if (is_function(params$lab_colors)) {
+    color <- tryCatch(params$lab_colors(label), error = function(e) NA)
+    if (!is.na(color)) {
+      strip$grobs[[1]]$children[[2]]$children[[1]]$gp$col <- color
+    }
+  }
+  strip
+}
+
 #' @rdname facet_grid_color
 #' @format NULL
 #' @usage NULL
@@ -205,23 +225,7 @@ FacetGridColor <- ggproto("FacetGridColor", FacetGrid,
                                                   coord, data, theme, params)
     strips <- grep("strip", panel_table$layout$name)
     for (i in strips) {
-      label <-
-        panel_table$grobs[[i]]$grobs[[1]]$children[[2]]$children[[1]]$label
-      fill <- tryCatch(params$colors(label), error = function(e) NA)
-      if (!is.na(fill)) {
-        panel_table$grobs[[i]]$grobs[[1]]$children[[1]]$gp$fill <- fill
-        if (!is_function(params$lab_colors) && params$lab_colors == "auto") {
-          panel_table$grobs[[i]]$grobs[[1]]$children[[2]]$children[[1]]$
-            gp$col <- white_or_black(fill)
-        }
-      }
-      if (is_function(params$lab_colors)) {
-        color <- tryCatch(params$lab_colors(label), error = function(e) NA)
-        if (!is.na(color)) {
-          panel_table$grobs[[i]]$grobs[[1]]$children[[2]]$children[[1]]$
-            gp$col <- color
-        }
-      }
+      panel_table$grobs[[i]] <- color_strip(panel_table$grobs[[i]], params)
     }
     panel_table
   }
@@ -381,7 +385,6 @@ check_number_whole <- function(...) {
 #' @usage NULL
 #' @export
 #' @importFrom ggplot2 ggproto FacetWrap ggproto_parent
-#' @importFrom rlang is_function
 FacetWrapColor <- ggproto("FacetWrapColor", FacetWrap,
   draw_panels = function(panels, layout, x_scales, y_scales, ranges, coord,
                          data, theme, params, self) {
@@ -391,23 +394,7 @@ FacetWrapColor <- ggproto("FacetWrapColor", FacetWrap,
                                                   coord, data, theme, params)
     strips <- grep("strip", panel_table$layout$name)
     for (i in strips) {
-      label <-
-        panel_table$grobs[[i]]$grobs[[1]]$children[[2]]$children[[1]]$label
-      fill <- tryCatch(params$colors(label), error = function(e) NA)
-      if (!is.na(fill)) {
-        panel_table$grobs[[i]]$grobs[[1]]$children[[1]]$gp$fill <- fill
-        if (!is_function(params$lab_colors) && params$lab_colors == "auto") {
-          panel_table$grobs[[i]]$grobs[[1]]$children[[2]]$children[[1]]$
-            gp$col <- white_or_black(fill)
-        }
-      }
-      if (is_function(params$lab_colors)) {
-        color <- tryCatch(params$lab_colors(label), error = function(e) NA)
-        if (!is.na(color)) {
-          panel_table$grobs[[i]]$grobs[[1]]$children[[2]]$children[[1]]$
-            gp$col <- color
-        }
-      }
+      panel_table$grobs[[i]] <- color_strip(panel_table$grobs[[i]], params)
     }
     panel_table
   }
@@ -539,7 +526,6 @@ facet_nested_geo <- function(colors = rbind(periods, stages),
 #' @export
 #' @importFrom ggplot2 ggproto ggproto_parent
 #' @importFrom ggh4x FacetNested
-#' @importFrom rlang is_function
 FacetNestedColor <- ggproto("FacetNestedColor", FacetNested,
   draw_panels = function(panels, layout, x_scales, y_scales, ranges, coord,
                          data, theme, params, self) {
@@ -549,23 +535,7 @@ FacetNestedColor <- ggproto("FacetNestedColor", FacetNested,
                                                     coord, data, theme, params)
     strips <- grep("strip", panel_table$layout$name)
     for (i in strips) {
-      label <-
-        panel_table$grobs[[i]]$grobs[[1]]$children[[2]]$children[[1]]$label
-      fill <- tryCatch(params$colors(label), error = function(e) NA)
-      if (!is.na(fill)) {
-        panel_table$grobs[[i]]$grobs[[1]]$children[[1]]$gp$fill <- fill
-        if (!is_function(params$lab_colors) && params$lab_colors == "auto") {
-          panel_table$grobs[[i]]$grobs[[1]]$children[[2]]$children[[1]]$
-            gp$col <- white_or_black(fill)
-        }
-      }
-      if (is_function(params$lab_colors)) {
-        color <- tryCatch(params$lab_colors(label), error = function(e) NA)
-        if (!is.na(color)) {
-          panel_table$grobs[[i]]$grobs[[1]]$children[[2]]$children[[1]]$
-            gp$col <- color
-        }
-      }
+      panel_table$grobs[[i]] <- color_strip(panel_table$grobs[[i]], params)
     }
     panel_table
   }
@@ -696,7 +666,6 @@ facet_nested_wrap_geo <- function(
 #' @export
 #' @importFrom ggplot2 ggproto ggproto_parent
 #' @importFrom ggh4x FacetNestedWrap
-#' @importFrom rlang is_function
 FacetNestedWrapColor <- ggproto("FacetNestedWrapColor", FacetNestedWrap,
   draw_panels = function(panels, layout, x_scales, y_scales, ranges, coord,
                          data, theme, params, self) {
@@ -707,23 +676,7 @@ FacetNestedWrapColor <- ggproto("FacetNestedWrapColor", FacetNestedWrap,
                                                         theme, params)
     strips <- grep("strip", panel_table$layout$name)
     for (i in strips) {
-      label <-
-        panel_table$grobs[[i]]$grobs[[1]]$children[[2]]$children[[1]]$label
-      fill <- tryCatch(params$colors(label), error = function(e) NA)
-      if (!is.na(fill)) {
-        panel_table$grobs[[i]]$grobs[[1]]$children[[1]]$gp$fill <- fill
-        if (!is_function(params$lab_colors) && params$lab_colors == "auto") {
-          panel_table$grobs[[i]]$grobs[[1]]$children[[2]]$children[[1]]$
-            gp$col <- white_or_black(fill)
-        }
-      }
-      if (is_function(params$lab_colors)) {
-        color <- tryCatch(params$lab_colors(label), error = function(e) NA)
-        if (!is.na(color)) {
-          panel_table$grobs[[i]]$grobs[[1]]$children[[2]]$children[[1]]$
-            gp$col <- color
-        }
-      }
+      panel_table$grobs[[i]] <- color_strip(panel_table$grobs[[i]], params)
     }
     panel_table
   }
