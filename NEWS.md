@@ -1,5 +1,7 @@
 # deeptime (development version)
 
+__deeptime now requires ggplot2 version 3.5.2 or higher__, matching the requirement of its ggh4x dependency.
+
 Bug fixes:
 
 * Fixed `coord_trans_xy()` gridlines, which were not transformed with the rest of the plot (#114)
