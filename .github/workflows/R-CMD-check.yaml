@@ -40,10 +40,6 @@ jobs:
             # current versions of some suggested packages used in the
             # vignettes (e.g., ggtree, ggpattern) require ggplot2 >= 4.0.0
             skip_vignettes: true
-          # TEMPORARY: generate Windows-only snapshots for ggplot2 3.5.2
-          - ggplot2: '3.5.2'
-            config: {os: windows-latest, r: 'release'}
-            skip_vignettes: true
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
