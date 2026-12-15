@@ -38,6 +38,11 @@
 <g clip-path='url(#cpMzAzLjMxfDQxNi42OXwyMzEuMzF8MzQ0LjY5)'>
 <rect x='303.31' y='231.31' width='113.39' height='113.39' style='stroke-width: 0.75; stroke: none; fill: #FFFFFF;' />
 </g>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA='>
+    <rect x='0.00' y='0.00' width='720.00' height='576.00' />
+  </clipPath>
+</defs>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 </g>
 <g clip-path='url(#cpMzAzLjMxfDQxNi42OXwyMzEuMzF8MzQ0LjY5)'>
@@ -789,9 +794,19 @@
 <defs>
 <pattern id='pat-1' patternUnits='userSpaceOnUse'  width='113.39' height='113.39' x='303.31' y='344.69'>
 <g transform='translate(-303.31,-231.31)'>
+<defs>
+  <clipPath id='cpMzAzLjMxfDQxNi42OXwyMzEuMzF8MzQ0LjY5'>
+    <rect x='303.31' y='231.31' width='113.39' height='113.39' />
+  </clipPath>
+</defs>
 <g clip-path='url(#cpMzAzLjMxfDQxNi42OXwyMzEuMzF8MzQ0LjY5)'>
 <rect x='303.31' y='231.31' width='113.39' height='113.39' style='stroke-width: 0.75; stroke: none; fill: #FFFFFF;' />
 </g>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA='>
+    <rect x='0.00' y='0.00' width='720.00' height='576.00' />
+  </clipPath>
+</defs>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 </g>
 <g clip-path='url(#cpMzAzLjMxfDQxNi42OXwyMzEuMzF8MzQ0LjY5)'>

@@ -49,6 +49,11 @@
 <g clip-path='url(#cpMzAzLjAxfDM1OS43MXwyNTUuNDl8MzEyLjE5)'>
 <rect x='303.01' y='255.49' width='56.69' height='56.69' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #FFFFFF;' />
 </g>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA='>
+    <rect x='0.00' y='0.00' width='720.00' height='576.00' />
+  </clipPath>
+</defs>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 </g>
 <g clip-path='url(#cpMzAzLjAxfDM1OS43MXwyNTUuNDl8MzEyLjE5)'>
@@ -253,9 +258,19 @@
 <defs>
 <pattern id='pat-1' patternUnits='userSpaceOnUse'  width='56.69' height='56.69' x='303.01' y='312.19'>
 <g transform='translate(-303.01,-255.49)'>
+<defs>
+  <clipPath id='cpMzAzLjAxfDM1OS43MXwyNTUuNDl8MzEyLjE5'>
+    <rect x='303.01' y='255.49' width='56.69' height='56.69' />
+  </clipPath>
+</defs>
 <g clip-path='url(#cpMzAzLjAxfDM1OS43MXwyNTUuNDl8MzEyLjE5)'>
 <rect x='303.01' y='255.49' width='56.69' height='56.69' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #FFFFFF;' />
 </g>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA='>
+    <rect x='0.00' y='0.00' width='720.00' height='576.00' />
+  </clipPath>
+</defs>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 </g>
 <g clip-path='url(#cpMzAzLjAxfDM1OS43MXwyNTUuNDl8MzEyLjE5)'>
@@ -357,7 +372,7 @@
 <text x='402.37' y='555.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>6</text>
 <text x='544.38' y='555.74' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Arial";' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>8</text>
 <text x='331.36' y='568.20' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='48.28px' lengthAdjust='spacingAndGlyphs'>factor(cyl)</text>
-<text transform='translate(13.36,283.84) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='26.94px' lengthAdjust='spacingAndGlyphs'>count</text>
+<text transform='translate(13.36,283.84) rotate(-90.00)' text-anchor='middle' style='font-size: 11.00px; font-family: "Arial";' textLength='26.94px' lengthAdjust='spacingAndGlyphs'>count</text>
 <rect x='640.55' y='258.72' width='73.97' height='50.23' style='stroke-width: 1.07; stroke: none; fill: #FFFFFF;' />
 <text x='640.55' y='267.76' style='font-size: 11.00px; font-family: "Arial";' textLength='73.97px' lengthAdjust='spacingAndGlyphs'>vals[factor(cyl)]</text>
 <rect x='640.55' y='274.40' width='17.28' height='17.28' style='stroke-width: 1.07; stroke: none; fill: #FFFFFF;' />
@@ -373,6 +388,11 @@
 <g clip-path='url(#cpNjIwLjg1fDY3Ny41NHwyNTQuNjl8MzExLjM4)'>
 <rect x='620.85' y='254.69' width='56.69' height='56.69' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #FFFFFF;' />
 </g>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA='>
+    <rect x='0.00' y='0.00' width='720.00' height='576.00' />
+  </clipPath>
+</defs>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 </g>
 <g clip-path='url(#cpNjIwLjg1fDY3Ny41NHwyNTQuNjl8MzExLjM4)'>
@@ -583,6 +603,11 @@
 <g clip-path='url(#cpNjIwLjg1fDY3Ny41NHwyNzEuOTd8MzI4LjY2)'>
 <rect x='620.85' y='271.97' width='56.69' height='56.69' style='stroke-width: 1.07; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #FFFFFF;' />
 </g>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA='>
+    <rect x='0.00' y='0.00' width='720.00' height='576.00' />
+  </clipPath>
+</defs>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 </g>
 <g clip-path='url(#cpNjIwLjg1fDY3Ny41NHwyNzEuOTd8MzI4LjY2)'>
